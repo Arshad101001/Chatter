@@ -24,6 +24,13 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes)
 app.use("/api/messages", messageRoutes)
 app.use("/api/group", groupRoutes)
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "API is working properly",
+        timestamp: new Date().toISOString(),
+    });
+});
 
 // make ready for deployment
 if (ENV.NODE_ENV === "production") {
