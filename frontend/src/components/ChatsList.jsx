@@ -84,7 +84,7 @@ function ChatsList() {
             <button
               key={group._id}
               onClick={() => setSelectedGroup(group)}
-              className={`w-full px-3 py-3 rounded-xl transition-all duration-200 
+              className={`w-full p-2 rounded-xl transition-all duration-200 
                   ${selectedGroup?._id === group._id ? "bg-[#1A2845] border border-blue-500/30" : "hover:bg-[#141C2E]"}`}
             >
               <div className="flex items-center gap-4">
@@ -106,6 +106,7 @@ function ChatsList() {
                   </div>
                 </div>
               </div>
+              <hr className='mt-3 border-gray-700' />
             </button>
           );
         }
@@ -115,7 +116,7 @@ function ChatsList() {
           <button
             key={chat._id}
             onClick={() => setSelectedUser(chat)}
-            className={`w-full px-3 py-3 rounded-xl transition-all duration-200 
+            className={`w-full p-2 rounded-xl transition-all duration-200 
                 ${selectedUser?._id === chat._id ? "bg-[#1A2845] border border-blue-500/30" : "hover:bg-[#141C2E]"}`}
           >
             <div className="flex items-center gap-4">
@@ -141,6 +142,7 @@ function ChatsList() {
                 </div>
               </div>
             </div>
+            <hr className='mt-3 border-gray-700' />
           </button>
         );
       })}
