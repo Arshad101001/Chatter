@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import BorderAnimatedContainer from '../components/BorderAnimatedContainer'
 import { useChatStore } from '../store/useChatStore';
-import ProfileHeader from '../components/ProfileHeader';
+import ProfileHeader from '../components/Header';
 import ChatsList from '../components/ChatsList';
 import NoConversationPlaceholder from '../components/NoConversationPlaceholder';
 import ChatContainer from '../components/ChatContainer';
@@ -170,7 +170,7 @@ function ChatPage() {
       {/* Icon Rail - far left narrow strip */}
       <div className="hidden md:flex w-16 bg-[#080D15] border-r border-white/5 flex-col items-center py-5 gap-5 shrink-0">
 
-        {/* Brand Icon */}
+        {/* Logo / Brand Icon */}
         <Link to="/">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600">
             <MessageCircleIcon className="h-5 w-5 text-white" />
@@ -211,6 +211,8 @@ function ChatPage() {
         </button>
 
         <div className="mt-auto gap-3 flex flex-col items-center">
+
+          {/* Logout icon */}
           <button
             onClick={logout}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-[#141C2E] border border-white/5 text-gray-300 transition hover:bg-red-500 hover:text-white"
@@ -218,6 +220,7 @@ function ChatPage() {
             <LogOutIcon className="h-5 w-5" />
           </button>
 
+          {/* Settings icon */}
           <button
             onClick={() => setActiveIcon("settings")}
             className={`flex h-10 w-10 items-center justify-center rounded-full transition ${activeIcon === "settings"
@@ -228,6 +231,7 @@ function ChatPage() {
             <SettingsIcon className="h-6 w-6" />
           </button>
 
+          {/* Profile icon */}
           <button
             onClick={() => fileInputRef.current.click()}
             className="relative group h-10 w-10 overflow-hidden rounded-full"
@@ -253,13 +257,16 @@ function ChatPage() {
       </div>
 
       {/* Sidebar */}
-      <div className="w-[350px] bg-[#0C1120] border-r border-white/5 flex flex-col shrink-0">
+      <div className={`w-[350px] bg-[#0C1120] border-r border-white/5 flex-col lg:flex lg:w-[350px] max-lg:w-full ${selectedUser || selectedGroup ? "hidden" : "flex"} ${activeIcon != "chats" ? "lg:hidden hidden" : "flex"}`}>
         <ProfileHeader />
         {/* Search bar */}
         <div className="px-4 pb-3 mt-5">
           <SearchChatPartner />
         </div>
-        <ChatsList />
+        <div className="overflow-y-auto scrollbar-thin scrollbar-thumb-[#1A2440] scrollbar-track-transparent flex-1">
+
+          <ChatsList />
+        </div>
       </div>
 
       {/* Main area */}
@@ -267,7 +274,7 @@ function ChatPage() {
         {incomingCall != null ? (
           <IncomingCallScreen />
         ) : activeIcon === "chats" ? (
-          <div className="flex-1 flex flex-col bg-[#0F1728] min-w-0 min-h-0 overflow-hidden">
+          <div className={`flex-1 flex-col bg-[#0F1728] min-w-0 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-[#1A2440] scrollbar-track-transparent lg:flex ${selectedGroup || selectedUser ? "flex" : "hidden"}`}>
             {(selectedGroup || selectedUser) ? <ChatContainer /> : <NoConversationPlaceholder />}
           </div>
         ) : (
