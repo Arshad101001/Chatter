@@ -112,7 +112,7 @@ function ChatHeader() {
                 {/* Close (mobile) */}
                 <button
                     onClick={handleClose}
-                    className="ml-2 rounded-full p-2 text-gray-400 transition hover:bg-[#1B2434] hover:text-white md:hidden"
+                    className="ml-2 rounded-full p-2 text-gray-400 transition hover:bg-[#1B2434] hover:text-white lg:hidden"
                 >
                     <XIcon size={20} />
                 </button>
