@@ -165,8 +165,8 @@ function ChatPage() {
 
   return (
     <div className="h-full w-full bg-[#080D15] flex">
-      <div className="pointer-events-none fixed top-0 left-1/2 h-[300px] w-[300px] -translate-x-1/2 rounded-full bg-blue-500/5 blur-[120px]" />
-      <div className="pointer-events-none fixed bottom-0 right-0 h-[250px] w-[250px] rounded-full bg-blue-600/5 blur-[100px]" />
+      <div className="pointer-events-none fixed top-0 left-1/2 h-75 w-75 -translate-x-1/2 rounded-full bg-blue-500/5 blur-[120px]" />
+      <div className="pointer-events-none fixed bottom-0 right-0 h-62.5 w-62.5 rounded-full bg-blue-600/5 blur-[100px]" />
       {/* Icon Rail - far left narrow strip */}
       <div className="hidden md:flex w-16 bg-[#080D15] border-r border-white/5 flex-col items-center py-5 gap-5 shrink-0">
 
@@ -257,7 +257,7 @@ function ChatPage() {
       </div>
 
       {/* Sidebar */}
-      <div className={`w-[350px] bg-[#0C1120] border-r border-white/5 flex-col lg:flex lg:w-[350px] max-lg:w-full ${selectedUser || selectedGroup ? "hidden" : "flex"} ${activeIcon != "chats" ? "lg:hidden hidden" : "flex"}`}>
+      <div className={`w-87.5 bg-[#0C1120] border-r border-white/5 flex-col lg:flex lg:w-87.5 max-lg:w-full ${selectedUser || selectedGroup ? "hidden" : "flex"} ${activeIcon != "chats" ? "lg:hidden hidden" : "flex"}`}>
         <ProfileHeader />
         {/* Search bar */}
         <div className="px-4 pb-3 mt-5">
