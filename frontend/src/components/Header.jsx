@@ -1,0 +1,47 @@
+import React, { useRef, useState } from 'react'
+import { Plus } from "lucide-react";
+import { useAuthStore } from '../store/useAuthStore';
+import { useChatStore } from '../store/useChatStore';
+import NewChatPopup from './Newchatpopup';
+import PopupOptions from './PopupOptions';
+
+function Header() {
+  const { logout, authUser, updateProfile } = useAuthStore();
+  const [showPopup, setShowPopup] = useState(false);
+
+  return (
+    <div className="border-b border-white/5 px-4 py-4 bg-[#0F141D]">
+
+      {/* Top Row */}
+      <div className="flex items-center justify-between">
+
+        {/* Left */}
+        <div>
+          <p className="text-[10px] tracking-[0.35em] uppercase text-blue-400/70 font-medium">
+            Chatter
+          </p>
+
+          <h1 className="mt-1 text-xl font-bold text-white">
+            Conversations
+          </h1>
+        </div>
+
+        {/* Right Buttons */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowPopup(true)}
+            className='flex items-center justify-center rounded-full bg-blue-600 cursor-pointer'
+          >
+            <Plus size={45} strokeWidth={1.5} />
+          </button>
+
+          {showPopup && <PopupOptions onClose={() => setShowPopup(false)} />}
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default Header
