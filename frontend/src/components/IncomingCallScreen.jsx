@@ -134,7 +134,7 @@ function IncomingCallScreen() {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-[#0F1728] min-w-0 min-h-0 overflow-hidden">
+    <div className="relative flex-1 flex flex-col w-full h-full bg-[#0F1728] min-w-0 min-h-0 overflow-hidden">
       <div className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[radial-gradient(circle,#ffffff_1px,transparent_1px)] bg-size-[28px_28px]" />
 
       {/* Main viewport */}

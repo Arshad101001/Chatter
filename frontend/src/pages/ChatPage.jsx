@@ -272,7 +272,9 @@ function ChatPage() {
       {/* Main area */}
       <>
         {incomingCall != null ? (
-          <IncomingCallScreen />
+          <div className={`fixed inset-0 h-dvh z-9999 flex lg:static lg:inset-auto lg:z-auto lg:flex-1 lg:min-w-0 lg:min-h-0`}>
+            <IncomingCallScreen />
+          </div>
         ) : activeIcon === "chats" ? (
           <div className={`flex-1 flex-col bg-[#0F1728] min-w-0 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-[#1A2440] scrollbar-track-transparent lg:flex ${selectedGroup || selectedUser ? "flex" : "hidden"}`}>
             {(selectedGroup || selectedUser) ? <ChatContainer /> : <NoConversationPlaceholder />}
