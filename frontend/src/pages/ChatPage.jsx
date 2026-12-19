@@ -168,7 +168,7 @@ function ChatPage() {
       <div className="pointer-events-none fixed top-0 left-1/2 h-75 w-75 -translate-x-1/2 rounded-full bg-blue-500/5 blur-[120px]" />
       <div className="pointer-events-none fixed bottom-0 right-0 h-62.5 w-62.5 rounded-full bg-blue-600/5 blur-[100px]" />
       {/* Icon Rail - far left narrow strip */}
-      <div className="hidden md:flex w-16 bg-[#080D15] border-r border-white/5 flex-col items-center py-5 gap-5 shrink-0">
+      <div className={`flex w-16 bg-[#080D15] border-r border-white/5 flex-col items-center py-5 gap-5 shrink-0 ${selectedUser || selectedGroup ? "max-sm:hidden" : "flex"}`}>
 
         {/* Logo / Brand Icon */}
         <Link to="/">
