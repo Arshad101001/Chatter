@@ -204,7 +204,7 @@ function ChatContainer() {
                                           <p className="italic">📷 Image</p>
                                         )}
                                         {msg.replyTo.text && (
-                                          <p className="truncate max-w-[200px]">{msg.replyTo.text}</p>
+                                          <p className="truncate max-w-50">{msg.replyTo.text}</p>
                                         )}
                                       </div>
                                     )}
