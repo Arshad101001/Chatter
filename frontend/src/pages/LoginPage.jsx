@@ -17,7 +17,7 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 w-full">
-      <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#171B24]/90 backdrop-blur-xl p-10 shadow-2xl">
+      <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#171B24]/90 backdrop-blur-xl p-10 shadow-2xl max-sm:p-5">
 
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -28,7 +28,7 @@ function LoginPage() {
 
         {/* Heading */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="text-4xl font-bold text-white max-sm:text-3xl">
             Welcome back
           </h1>
 

@@ -17,7 +17,7 @@ function SignupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 w-full">
-      <div className="w-full max-w-xl rounded-[28px] border border-slate-700/40 bg-[#161B24] shadow-2xl p-10">
+      <div className="w-full max-w-xl rounded-[28px] border border-slate-700/40 bg-[#161B24] shadow-2xl p-10 max-sm:p-5">
         {/* Logo */}
         <div className="flex justify-center mb-8">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-500 shadow-lg shadow-blue-500/40">
@@ -27,7 +27,7 @@ function SignupPage() {
 
         {/* Heading */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="text-4xl font-bold text-white max-sm:text-3xl">
             Create account
           </h1>
 
