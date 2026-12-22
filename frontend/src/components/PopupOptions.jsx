@@ -14,7 +14,7 @@ function PopupOptions({ onClose }) {
                 className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
                 onClick={onClose}
             />
-            <div className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] rounded-2xl bg-[#0F141D] border border-white/10 shadow-2xl p-6">
+            <div className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-105 rounded-2xl bg-[#0F141D] border border-white/10 shadow-2xl p-6">
                 {/* close button */}
                 <div className="flex justify-end items-center mb-2">
 
