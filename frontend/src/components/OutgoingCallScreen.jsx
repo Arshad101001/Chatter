@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { PhoneOffIcon, MicIcon, MicOffIcon, VideoIcon, VideoOffIcon, Maximize2Icon } from "lucide-react";
+import { PhoneOffIcon, MicIcon, MicOffIcon, VideoIcon, VideoOffIcon, Maximize2Icon, ScreenShareIcon, ScreenShareOffIcon } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useCallback } from "react";
@@ -25,11 +25,14 @@ function OutgoingCallScreen() {
     const remoteVideoRef = useRef(null);
 
     const [isMicOn, setIsMicOn] = useState(true);
+    const [isScreenSharing, setIsScreenSharing] = useState(false);
     const [isCamOn, setIsCamOn] = useState(true);
     const [dots, setDots] = useState(1);
     const [duration, setDuration] = useState(0);
 
     const [statusMsg, setStatusMsg] = useState(null);
+    const screenStreamRef = useRef(null);
+    const canShareScreen = !!navigator.mediaDevices?.getDisplayMedia;
 
     const handleBusyCall = useCallback(async ({ msg }) => {
         setStatusMsg(msg);
@@ -115,6 +118,14 @@ function OutgoingCallScreen() {
         return () => clearInterval(interval);
     }, [status]);
 
+    // Cleanup local stream when component unmounts
+    useEffect(() => {
+        return () => {
+            if (screenStreamRef.current) {
+                screenStreamRef.current.getTracks().forEach((t) => t.stop());
+            }
+        };
+    }, []);
     const statusText = statusMsg ? statusMsg :
         status === "connected"
             ? formatDuration(duration)
@@ -138,6 +149,41 @@ function OutgoingCallScreen() {
         localStream.getVideoTracks().forEach(track => track.enabled = !isCamOn);
         setIsCamOn(!isCamOn);
     }
+
+    const stopScreenShare = useCallback(async () => {
+        if (screenStreamRef.current) {
+            screenStreamRef.current.getTracks().forEach((t) => t.stop());
+            screenStreamRef.current = null;
+        }
+        const cameraTrack = localStream?.getVideoTracks()[0];
+        await peer.stopScreenShare(cameraTrack);
+
+        if (localVideoRef.current && localStream) {
+            localVideoRef.current.srcObject = localStream;
+        }
+        setIsScreenSharing(false);
+    }, [localStream]);
+
+    const startScreenShare = useCallback(async () => {
+        try {
+            const screenStream = await peer.startScreenShare();
+            screenStreamRef.current = screenStream;
+
+            if (localVideoRef.current) localVideoRef.current.srcObject = screenStream;
+
+            // fires when the user clicks the browser's own "Stop sharing" bar
+            screenStream.getVideoTracks()[0].onended = () => stopScreenShare();
+
+            setIsScreenSharing(true);
+        } catch (err) {
+            console.log("Screen share cancelled or failed:", err);
+        }
+    }, [stopScreenShare]);
+
+    const toggleScreenShare = () => {
+        if (isScreenSharing) stopScreenShare();
+        else startScreenShare();
+    };
 
     return (
         <div className="flex flex-col h-full min-h-0 overflow-hidden">
@@ -206,9 +252,9 @@ function OutgoingCallScreen() {
                                 autoPlay
                                 playsInline
                                 muted
-                                className={`h-full w-full object-cover ${isCamOn ? "block" : "hidden"}`}
+                                className={`h-full w-full object-cover ${isCamOn || isScreenSharing ? "block" : "hidden"}`}
                             />
-                            {!isCamOn && (
+                            {!isCamOn && !isScreenSharing && (
                                 <div className="h-full w-full flex items-center justify-center">
                                     <img
                                         src={authUser.profilePic || "/avatar.png"}
@@ -250,6 +296,19 @@ function OutgoingCallScreen() {
                             }`}
                     >
                         {isCamOn ? <VideoIcon size={20} /> : <VideoOffIcon size={20} />}
+                    </button>
+                )}
+
+                {callType === "video" && canShareScreen && (
+                    <button
+                        onClick={toggleScreenShare}
+                        disabled={status !== "connected"}
+                        title={isScreenSharing ? "Stop sharing" : "Share screen"}
+                        className={`flex h-14 w-14 items-center justify-center rounded-full transition disabled:opacity-40 disabled:cursor-not-allowed ${isScreenSharing
+                            ? "bg-red-500 text-white hover:bg-red-600"
+                            : "bg-[#1A2440] text-white hover:bg-[#243055]"
+                            }`}>
+                        {isScreenSharing ? <ScreenShareOffIcon size={20} /> : <ScreenShareIcon size={20} />}
                     </button>
                 )}
             </div>

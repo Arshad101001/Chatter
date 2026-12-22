@@ -79,6 +79,30 @@ class PeerService {
         }
     }
 
+    getVideoSender() {
+        return this.peer.getSenders().find((s) => s.track && s.track.kind === "video");
+    }
+
+    async startScreenShare() {
+        const sender = this.getVideoSender();
+        if (!sender) throw new Error("No active video sender");
+
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: false,
+        });
+
+        await sender.replaceTrack(screenStream.getVideoTracks()[0]);
+        return screenStream;
+    }
+
+    async stopScreenShare(cameraTrack) {
+        const sender = this.getVideoSender();
+        if (sender && cameraTrack) {
+            await sender.replaceTrack(cameraTrack);
+        }
+    }
+
     reset() {
         this.peer.close();
         this.peer = new RTCPeerConnection({

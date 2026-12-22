@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { PhoneIcon, PhoneOffIcon, VideoIcon, MicIcon, MicOffIcon, VideoOffIcon, Maximize2Icon, } from "lucide-react";
+import { PhoneIcon, PhoneOffIcon, VideoIcon, MicIcon, MicOffIcon, VideoOffIcon, Maximize2Icon, ScreenShareOffIcon, ScreenShareIcon, } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import peer from "../services/peer"
@@ -32,6 +32,9 @@ function IncomingCallScreen() {
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCamOn, setIsCamOn] = useState(true);
   const [duration, setDuration] = useState(0);
+  const [isSharing, setIsSharing] = useState(false);
+  const screenStreamRef = useRef(null);
+  const canShareScreen = !!navigator.mediaDevices?.getDisplayMedia;
 
   useEffect(() => {
     if (localVideoRef.current && localStream) {
@@ -121,6 +124,49 @@ function IncomingCallScreen() {
     return () => clearInterval(interval);
   }, [status]);
 
+  useEffect(() => {
+    return () => {
+      if (screenStreamRef.current) {
+        screenStreamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
+
+  const stopScreenShare = useCallback(async () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((t) => t.stop());
+      screenStreamRef.current = null;
+    }
+    const cameraTrack = localStream?.getVideoTracks()[0];
+    await peer.stopScreenShare(cameraTrack);
+
+    if (localVideoRef.current && localStream) {
+      localVideoRef.current.srcObject = localStream;
+    }
+    setIsSharing(false);
+  }, [localStream]);
+
+  const startScreenShare = useCallback(async () => {
+    try {
+      const screenStream = await peer.startScreenShare();
+      screenStreamRef.current = screenStream;
+
+      if (localVideoRef.current) localVideoRef.current.srcObject = screenStream;
+
+      // fires when the user clicks the browser's own "Stop sharing" bar
+      screenStream.getVideoTracks()[0].onended = () => stopScreenShare();
+
+      setIsSharing(true);
+    } catch (err) {
+      console.log("Screen share cancelled or failed:", err);
+    }
+  }, [stopScreenShare]);
+
+  const toggleScreenShare = () => {
+    if (isSharing) stopScreenShare();
+    else startScreenShare();
+  };
+
   const toggleMic = () => {
     if (!localStream) return;
     localStream.getAudioTracks().forEach(track => track.enabled = !isMicOn);
@@ -198,9 +244,9 @@ function IncomingCallScreen() {
                 autoPlay
                 playsInline
                 muted
-                className={`h-full w-full object-cover ${isCamOn ? "block" : "hidden"}`}
+                className={`h-full w-full object-cover ${isCamOn || isSharing ? "block" : "hidden"}`}
               />
-              {!isCamOn && (
+              {!isCamOn && !isSharing && (
                 <div className="h-full w-full flex items-center justify-center">
                   <img
                     src={authUser.profilePic || "/avatar.png"}
@@ -268,6 +314,19 @@ function IncomingCallScreen() {
                 }`}
             >
               {isCamOn ? <VideoIcon size={20} /> : <VideoOffIcon size={20} />}
+            </button>
+          )}
+
+          {callType === "video" && canShareScreen && (
+            <button
+              onClick={toggleScreenShare}
+              title={isSharing ? "Stop sharing" : "Share screen"}
+              className={`flex h-14 w-14 items-center justify-center rounded-full transition ${isSharing
+                ? "bg-red-500 text-white hover:bg-red-600"
+                : "bg-[#1A2440] text-white hover:bg-[#243055]"
+                }`}
+            >
+              {isSharing ? <ScreenShareOffIcon size={20} /> : <ScreenShareIcon size={20} />}
             </button>
           )}
         </div>
