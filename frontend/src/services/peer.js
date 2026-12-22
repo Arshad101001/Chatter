@@ -83,27 +83,60 @@ class PeerService {
         return this.peer.getSenders().find((s) => s.track && s.track.kind === "video");
     }
 
-    async startScreenShare() {
-        const sender = this.getVideoSender();
-        if (!sender) throw new Error("No active video sender");
+    getAudioSender() {
+        return this.peer.getSenders().find((s) => s.track && s.track.kind === "audio");
+    }
+
+    async startScreenShare(withAudio = false, micTrack = null) {
+        const videoSender = this.getVideoSender();
+        if (!videoSender) throw new Error("No active video sender");
 
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
             video: true,
-            audio: false,
+            audio: withAudio,
         });
 
-        await sender.replaceTrack(screenStream.getVideoTracks()[0]);
-        return screenStream;
+        await videoSender.replaceTrack(screenStream.getVideoTracks()[0]);
+
+        // Mix shared audio + mic into one track and send it on the existing audio sender
+        let audioShared = false;
+        const screenAudio = screenStream.getAudioTracks()[0];
+        const audioSender = this.getAudioSender();
+
+        if (withAudio && screenAudio && audioSender) {
+            this.audioCtx = new AudioContext();
+            const dest = this.audioCtx.createMediaStreamDestination();
+
+            this.audioCtx.createMediaStreamSource(new MediaStream([screenAudio])).connect(dest);
+            if (micTrack) {
+                this.audioCtx.createMediaStreamSource(new MediaStream([micTrack])).connect(dest);
+            }
+
+            await audioSender.replaceTrack(dest.stream.getAudioTracks()[0]);
+            audioShared = true;
+        }
+
+        return { screenStream, audioShared };
     }
 
-    async stopScreenShare(cameraTrack) {
-        const sender = this.getVideoSender();
-        if (sender && cameraTrack) {
-            await sender.replaceTrack(cameraTrack);
+    async stopScreenShare(cameraTrack, micTrack) {
+        const videoSender = this.getVideoSender();
+        if (videoSender && cameraTrack) {
+            await videoSender.replaceTrack(cameraTrack);
+        }
+
+        if (this.audioCtx) {
+            const audioSender = this.getAudioSender();
+            if (audioSender && micTrack) {
+                await audioSender.replaceTrack(micTrack);
+            }
+            await this.audioCtx.close();
+            this.audioCtx = null;
         }
     }
 
     reset() {
+        if (this.audioCtx) { this.audioCtx.close(); this.audioCtx = null; }
         this.peer.close();
         this.peer = new RTCPeerConnection({
             iceServers: [{

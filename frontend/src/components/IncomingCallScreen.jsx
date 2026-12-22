@@ -3,6 +3,7 @@ import { PhoneIcon, PhoneOffIcon, VideoIcon, MicIcon, MicOffIcon, VideoOffIcon, 
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import peer from "../services/peer"
+import ShareAudioOption from "./ShareAudioOption";
 
 function formatDuration(seconds) {
   const m = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -16,8 +17,10 @@ function IncomingCallScreen() {
   const { authUser } = useAuthStore();
   const socket = useAuthStore.getState().socket;
 
+  const [showAudioOption, setShowAudioOption] = useState(false);
+
   const [status, setStatus] = useState("ringing");
-  const callType = incomingCall.callType; // "video" | "audio"
+  const callType = incomingCall.callType;
   const caller = {
     fullName: incomingCall.fullName,
     profilePic: incomingCall.profilePic || "/avatar.png",
@@ -32,8 +35,9 @@ function IncomingCallScreen() {
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCamOn, setIsCamOn] = useState(true);
   const [duration, setDuration] = useState(0);
-  const [isSharing, setIsSharing] = useState(false);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
   const screenStreamRef = useRef(null);
+  const [audioNote, setAudioNote] = useState("");
   const canShareScreen = !!navigator.mediaDevices?.getDisplayMedia;
 
   useEffect(() => {
@@ -138,17 +142,20 @@ function IncomingCallScreen() {
       screenStreamRef.current = null;
     }
     const cameraTrack = localStream?.getVideoTracks()[0];
-    await peer.stopScreenShare(cameraTrack);
+    const micTrack = localStream?.getAudioTracks()[0];
+    await peer.stopScreenShare(cameraTrack, micTrack);
 
     if (localVideoRef.current && localStream) {
       localVideoRef.current.srcObject = localStream;
     }
-    setIsSharing(false);
+    setAudioNote("");
+    setIsScreenSharing(false);
   }, [localStream]);
 
-  const startScreenShare = useCallback(async () => {
+  const startScreenShare = useCallback(async (withAudio) => {
     try {
-      const screenStream = await peer.startScreenShare();
+      const micTrack = localStream?.getAudioTracks()[0];
+      const { screenStream, audioShared } = await peer.startScreenShare(withAudio, micTrack);
       screenStreamRef.current = screenStream;
 
       if (localVideoRef.current) localVideoRef.current.srcObject = screenStream;
@@ -156,15 +163,22 @@ function IncomingCallScreen() {
       // fires when the user clicks the browser's own "Stop sharing" bar
       screenStream.getVideoTracks()[0].onended = () => stopScreenShare();
 
-      setIsSharing(true);
+      if (withAudio) {
+        setAudioNote(
+          audioShared
+            ? "Sharing audio"
+            : "No audio captured. Tick the audio box in the browser popup (tab sharing works best)."
+        );
+      }
+      setIsScreenSharing(true);
     } catch (err) {
       console.log("Screen share cancelled or failed:", err);
     }
-  }, [stopScreenShare]);
+  }, [stopScreenShare, localStream]);
 
   const toggleScreenShare = () => {
-    if (isSharing) stopScreenShare();
-    else startScreenShare();
+    if (isScreenSharing) stopScreenShare();
+    else setShowAudioOption(true);
   };
 
   const toggleMic = () => {
@@ -244,9 +258,9 @@ function IncomingCallScreen() {
                 autoPlay
                 playsInline
                 muted
-                className={`h-full w-full object-cover ${isCamOn || isSharing ? "block" : "hidden"}`}
+                className={`h-full w-full object-cover ${isCamOn || isScreenSharing ? "block" : "hidden"}`}
               />
-              {!isCamOn && !isSharing && (
+              {!isCamOn && !isScreenSharing && (
                 <div className="h-full w-full flex items-center justify-center">
                   <img
                     src={authUser.profilePic || "/avatar.png"}
@@ -287,7 +301,13 @@ function IncomingCallScreen() {
           </div>
         </div>
       ) : (
-        <div className="relative px-6 py-7 flex items-center justify-center gap-5 bg-[#0C1120] border-t border-white/5">
+        <div className="relative px-6 py-7 flex items-center justify-center gap-5 bg-[#0C1120] border-t border-white/5 flex-wrap">
+          {audioNote && (
+            <p className="absolute bottom-full left-0 right-0 pb-2 text-center text-xs text-blue-300/80">
+              {audioNote}
+            </p>
+          )}
+
           <button
             onClick={toggleMic}
             className={`flex h-14 w-14 items-center justify-center rounded-full transition ${isMicOn
@@ -320,17 +340,19 @@ function IncomingCallScreen() {
           {callType === "video" && canShareScreen && (
             <button
               onClick={toggleScreenShare}
-              title={isSharing ? "Stop sharing" : "Share screen"}
-              className={`flex h-14 w-14 items-center justify-center rounded-full transition ${isSharing
+              title={isScreenSharing ? "Stop sharing" : "Share screen"}
+              className={`flex h-14 w-14 items-center justify-center rounded-full transition ${isScreenSharing
                 ? "bg-red-500 text-white hover:bg-red-600"
                 : "bg-[#1A2440] text-white hover:bg-[#243055]"
                 }`}
             >
-              {isSharing ? <ScreenShareOffIcon size={20} /> : <ScreenShareIcon size={20} />}
+              {isScreenSharing ? <ScreenShareOffIcon size={20} /> : <ScreenShareIcon size={20} />}
             </button>
           )}
         </div>
       )}
+      {showAudioOption && <ShareAudioOption onClose={() => setShowAudioOption(false)} onChoose={(withAudio) => { setShowAudioOption(false); startScreenShare(withAudio); }} />}
+
     </div>
   );
 }
