@@ -11,6 +11,33 @@ function formatDuration(seconds) {
   return `${m}:${s}`;
 }
 
+function useVideoOrientation(ref, trigger) {
+  const [isLandscape, setIsLandscape] = useState(true);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+
+    const update = () => {
+      if (video.videoWidth && video.videoHeight) {
+        setIsLandscape(video.videoWidth >= video.videoHeight);
+      }
+    };
+
+    video.addEventListener("loadedmetadata", update);
+    video.addEventListener("resize", update);
+    update();
+
+    return () => {
+      video.removeEventListener("loadedmetadata", update);
+      video.removeEventListener("resize", update);
+    };
+  }, [ref, trigger]);
+
+  return isLandscape;
+}
+
+
 function IncomingCallScreen() {
 
   const { incomingCall, setIncomingCall } = useChatStore();
@@ -31,6 +58,7 @@ function IncomingCallScreen() {
 
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
+  const isLocalLandscape = useVideoOrientation(localVideoRef, status);
 
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCamOn, setIsCamOn] = useState(true);
@@ -198,13 +226,13 @@ function IncomingCallScreen() {
       <div className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[radial-gradient(circle,#ffffff_1px,transparent_1px)] bg-size-[28px_28px]" />
 
       {/* Main viewport */}
-      <div className="relative flex-1 flex items-center justify-center overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-black">
         {status === "connected" && (
           <video
             ref={remoteVideoRef}
             autoPlay
             playsInline
-            className={`h-full w-full object-cover ${callType === "audio" ? "hidden" : "block"}`}
+            className={`absolute inset-0 h-full w-full object-contain bg-black ${callType === "audio" ? "hidden" : "block"}`}
           />
         )}
 
@@ -250,26 +278,30 @@ function IncomingCallScreen() {
           </div>
         )}
 
+        {/* Local video preview */}
         {callType === "video" && status === "connected" && (
-          <div className="absolute bottom-6 right-6 w-32 h-44 sm:w-36 sm:h-48 rounded-2xl overflow-hidden border-2 border-white/10 shadow-2xl bg-[#141C2E]">
-            <>
-              <video
-                ref={localVideoRef}
-                autoPlay
-                playsInline
-                muted
-                className={`h-full w-full object-cover ${isCamOn || isScreenSharing ? "block" : "hidden"}`}
-              />
-              {!isCamOn && !isScreenSharing && (
-                <div className="h-full w-full flex items-center justify-center">
-                  <img
-                    src={authUser.profilePic || "/avatar.png"}
-                    alt="You"
-                    className="h-14 w-14 rounded-full object-cover opacity-70"
-                  />
-                </div>
-              )}
-            </>
+          <div
+            className={`absolute bottom-4 right-4 z-10 max-w-[40%] overflow-hidden rounded-2xl border-2 border-white/10 shadow-2xl bg-[#141C2E] transition-all duration-300
+              ${isLocalLandscape
+                ? "w-36 sm:w-44 aspect-video"
+                : "w-24 sm:w-28 aspect-9/16"}`}
+          >
+            <video
+              ref={localVideoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`h-full w-full object-cover ${isCamOn || isSharing ? "block" : "hidden"}`}
+            />
+            {!isCamOn && !isSharing && (
+              <div className="h-full w-full flex items-center justify-center">
+                <img
+                  src={authUser.profilePic || "/avatar.png"}
+                  alt="You"
+                  className="h-12 w-12 rounded-full object-cover opacity-70"
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

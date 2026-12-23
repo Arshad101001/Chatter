@@ -12,6 +12,32 @@ function formatDuration(seconds) {
     return `${m}:${s}`;
 }
 
+function useVideoOrientation(ref) {
+    const [isLandscape, setIsLandscape] = useState(true);
+
+    useEffect(() => {
+        const video = ref.current;
+        if (!video) return;
+
+        const update = () => {
+            if (video.videoWidth && video.videoHeight) {
+                setIsLandscape(video.videoWidth >= video.videoHeight);
+            }
+        };
+
+        video.addEventListener("loadedmetadata", update);
+        video.addEventListener("resize", update); // fires when the video's dimensions change
+        update();
+
+        return () => {
+            video.removeEventListener("loadedmetadata", update);
+            video.removeEventListener("resize", update);
+        };
+    }, [ref]);
+
+    return isLandscape;
+}
+
 function OutgoingCallScreen() {
 
     const { callType, setIsCalling, selectedUser, localStream, } = useChatStore();
@@ -26,6 +52,7 @@ function OutgoingCallScreen() {
 
     const localVideoRef = useRef(null);
     const remoteVideoRef = useRef(null);
+    const isLocalLandscape = useVideoOrientation(localVideoRef);
 
     const [isMicOn, setIsMicOn] = useState(true);
     const [isScreenSharing, setIsScreenSharing] = useState(false);
@@ -202,15 +229,14 @@ function OutgoingCallScreen() {
             <div className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[radial-gradient(circle,#ffffff_1px,transparent_1px)] bg-size-[28px_28px]" />
 
             {/* Main viewport */}
-            <div className="relative flex-1 flex items-center justify-center overflow-hidden">
+            <div className="relative flex-1 flex min-h-0 items-center justify-center overflow-hidden bg-black">
                 {/* Remote video fills the screen once connected (video calls only) */}
 
                 <video
                     ref={remoteVideoRef}
                     autoPlay
                     playsInline
-                    className={`h-full w-full object-cover ${status === "connected" && callType === "video" ? "block" : "hidden"
-                        }`}
+                    className={`absolute inset-0 h-full w-full object-contain bg-black ${status === "connected" && callType === "video" ? "block" : "hidden"}`}
                 />
 
 
@@ -252,11 +278,11 @@ function OutgoingCallScreen() {
                     </div>
                 )}
 
-                {/* My self-preview */}
+                {/* Local video preview */}
                 {callType === "video" && (
                     <div
-                        className={`absolute right-6 w-28 h-40 sm:w-32 sm:h-44 rounded-2xl overflow-hidden border-2 border-white/10 shadow-2xl bg-[#141C2E] transition-all ${status === "connected" ? "bottom-6 sm:w-36 sm:h-48" : "bottom-28"
-                            }`}
+                        className={`absolute bottom-4 right-4 z-10 max-w-[40%] overflow-hidden rounded-2xl border-2 border-white/10 shadow-2xl bg-[#141C2E] transition-all duration-300 
+                            ${isLocalLandscape ? "w-36 sm:w-44 aspect-video" : "w-24 sm:w-28 aspect-9/16"}`}
                     >
                         <>
                             <video
@@ -281,7 +307,7 @@ function OutgoingCallScreen() {
             </div>
 
             {/* Controls bar */}
-            <div className="relative px-6 py-7 flex items-center justify-center gap-5 bg-[#0C1120] border-t border-white/5">
+            <div className="relative px-6 py-7 flex items-center justify-center gap-5 bg-[#0C1120] border-t border-white/5 flex-wrap">
                 {audioNote && (
                     <p className="absolute bottom-full left-0 right-0 pb-2 text-center text-xs text-blue-300/80">
                         {audioNote}
