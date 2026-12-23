@@ -73,7 +73,7 @@ function NewChatPopup({ onClose, onParentClose }) {
             />
 
             {/* Popup */}
-            <div className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] rounded-2xl bg-[#0F141D] border border-white/10 shadow-2xl p-6">
+            <div className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-105 rounded-2xl bg-[#0F141D] border border-white/10 shadow-2xl p-6">
 
                 {/* Header */}
                 <div className="flex items-center justify-between mb-6">

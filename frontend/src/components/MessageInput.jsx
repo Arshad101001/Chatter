@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useChatStore } from "../store/useChatStore";
 import toast from 'react-hot-toast';
 import { ImageIcon, SendIcon, SmileIcon, XIcon } from "lucide-react";

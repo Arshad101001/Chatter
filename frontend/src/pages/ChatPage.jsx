@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import BorderAnimatedContainer from '../components/BorderAnimatedContainer'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useChatStore } from '../store/useChatStore';
 import ProfileHeader from '../components/Header';
 import ChatsList from '../components/ChatsList';

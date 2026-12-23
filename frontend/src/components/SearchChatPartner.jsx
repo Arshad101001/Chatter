@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SearchIcon, UserIcon } from 'lucide-react'
 import { useChatStore } from '../store/useChatStore';
 

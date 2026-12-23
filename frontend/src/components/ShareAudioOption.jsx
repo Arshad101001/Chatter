@@ -1,4 +1,3 @@
-import React from 'react'
 
 function ShareAudioOption({ onClose, onChoose }) {
     return (

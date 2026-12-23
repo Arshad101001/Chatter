@@ -1,5 +1,5 @@
 import { ChevronRight, XIcon } from 'lucide-react'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import NewChatPopup from './Newchatpopup';
 import CreateGroupPopup from './CreateGroupPopup';
 
