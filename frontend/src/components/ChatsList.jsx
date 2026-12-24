@@ -42,7 +42,7 @@ function ChatsList() {
         data: chat,
         lastMessageTime: msg?.updatedAt ? new Date(msg.updatedAt) : new Date(0),
         lastMessageText: msg
-          ? (msg.sender !== chat._id ? `you: ${msg.text}` : msg.text)
+          ? (msg.senderId !== chat._id ? `you: ${msg.text}` : msg.text)
           : "Start Chating...",
       };
     });
