@@ -157,6 +157,21 @@ export const useChatStore = create((set, get) => ({
         }
     },
 
+    updateGroupImage: async (groupId, image) => {
+        try {
+            const res = await axiosInstance.put(`/group/${groupId}/image`, { image });
+            set((state) => ({
+                selectedGroup: state.selectedGroup?._id === groupId ? res.data : state.selectedGroup,
+                groups: state.groups?.map((g) => (g._id === groupId ? res.data : g)),
+            }));
+            toast.success("Group icon updated");
+        } catch (error) {
+            console.log("updateGroupImage error:", error.response?.status, error.response?.data, error.message);
+            toast.error(error.response?.data?.message || "Failed to update group icon");
+        }
+    },
+
+
     updateMessage: async (messageData) => {
         const { messages, lastMessages } = get();
         const { authUser } = useAuthStore.getState();

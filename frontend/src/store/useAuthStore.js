@@ -193,6 +193,10 @@ export const useAuthStore = create((set, get) => ({
             }
         });
 
+        socket.on("groupUpdated", (group) => {
+            useChatStore.getState().handleGroupUpdated(group);
+        });
+
     },
 
     disconnectSocket: () => {

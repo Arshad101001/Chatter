@@ -182,6 +182,44 @@ export const renameGroup = async (req, res) => {
     }
 };
 
+export const updateGroupImage = async (req, res) => {
+    try {
+        console.log("updateGroupImage called", req.params.groupId);
+        const { groupId } = req.params;
+        const { image } = req.body;
+        const requesterId = req.user._id;
+
+        if (!image) return res.status(400).json({ message: "Image is required" });
+
+        const group = await Group.findById(groupId);
+        if (!group) return res.status(404).json({ message: "Group not found" });
+
+        // Any member can change the icon.
+        const isMember = group.members.some(id => id.toString() === requesterId.toString());
+        if (!isMember) {
+            return res.status(403).json({ message: "Only group members can change the icon" });
+        }
+
+        const uploadResponse = await cloudinary.uploader.upload(image);
+
+        group.groupImage = uploadResponse.secure_url;
+        await group.save();
+
+        const populatedGroup = await group.populate("members admin", "fullName profilePic email");
+
+        // every online member see the new icon without refreshing
+        populatedGroup.members.forEach((member) => {
+            const socketId = getSocketIdByUserId(member._id.toString());
+            if (socketId) io.to(socketId).emit("groupUpdated", populatedGroup);
+        });
+
+        res.status(200).json(populatedGroup);
+    } catch (error) {
+        console.log("Error in updateGroupImage:", error.message);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 export const leaveGroup = async (req, res) => {
     try {
         const { groupId } = req.params;

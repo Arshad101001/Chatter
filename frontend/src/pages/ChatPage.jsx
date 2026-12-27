@@ -9,6 +9,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import IncomingCallScreen from '../components/IncomingCallScreen';
 import { Link } from 'react-router';
 import SearchChatPartner from '../components/SearchChatPartner';
+import ChatInfoPanel from '../components/ChatInfoPanel';
 
 function ChatPage() {
   const { activeTab, selectedUser, isCalling, incomingCall, setIncomingCall, selectedGroup } = useChatStore();
@@ -275,8 +276,11 @@ function ChatPage() {
             <IncomingCallScreen />
           </div>
         ) : activeIcon === "chats" ? (
-          <div className={`flex-1 flex-col bg-[#0F1728] min-w-0 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-[#1A2440] scrollbar-track-transparent lg:flex ${selectedGroup || selectedUser ? "flex" : "hidden"}`}>
-            {(selectedGroup || selectedUser) ? <ChatContainer /> : <NoConversationPlaceholder />}
+          <div className={`flex-1 min-w-0 min-h-0 lg:flex ${selectedGroup || selectedUser ? "flex" : "hidden"}`}>
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto bg-[#0F1728] scrollbar-thin scrollbar-thumb-[#1A2440] scrollbar-track-transparent">
+              {(selectedGroup || selectedUser) ? <ChatContainer /> : <NoConversationPlaceholder />}
+            </div>
+            <ChatInfoPanel />
           </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center bg-[#0F1728] min-w-0 min-h-0 overflow-hidden gap-4">
