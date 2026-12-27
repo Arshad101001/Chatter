@@ -8,6 +8,13 @@ const groupSchema = mongoose.Schema({
         maxlength: 100,
     },
 
+    description: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: "Welcome to the group!",
+    },
+
     groupImage: {
         type: String,
         default: "",

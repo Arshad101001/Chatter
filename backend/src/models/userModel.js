@@ -12,6 +12,13 @@ const userSchema = new mongoose.Schema({
         required: true,
     },
 
+    about: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: "Hey there! I'm using Chatter.",
+    },
+
     password: {
         type: String,
         required: true,
