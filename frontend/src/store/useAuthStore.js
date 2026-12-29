@@ -186,7 +186,7 @@ export const useAuthStore = create((set, get) => ({
                 g._id === groupId ? { ...g, lastMessage: newLastMessage } : g
             );
             chatStore.setGroups(updatedGroups);
-            
+
             // remove from open messages if this group is currently open
             if (chatStore.selectedGroup?._id === groupId) {
                 chatStore.removeMessageFromList(messageId);
@@ -197,6 +197,14 @@ export const useAuthStore = create((set, get) => ({
             useChatStore.getState().handleGroupUpdated(group);
         });
 
+        socket.on("addedToGroup", (group) => {
+            useChatStore.getState().handleAddedToGroup(group);
+        });
+        
+        socket.on("removedFromGroup", ({ groupId }) => {
+            useChatStore.getState().handleRemovedFromGroup({ groupId });
+        });
+        
     },
 
     disconnectSocket: () => {

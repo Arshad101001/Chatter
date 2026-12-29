@@ -23,7 +23,9 @@ export const useChatStore = create((set, get) => ({
     groups: [],
     selectedGroup: null,
     isGroupMessagesLoading: false,
+    isInfoOpen: false,
 
+    setIsInfoOpen: (value) => set({ isInfoOpen: value }),
     setActiveTab: (tab) => set({ activeTab: tab }),
     setSelectedUser: (selectedUser) => set({ selectedUser, selectedGroup: null, messages: [], isTyping: false }),
     setSelectedGroup: (selectedGroup) => {
@@ -86,9 +88,9 @@ export const useChatStore = create((set, get) => ({
         }
     },
 
-    createGroup: async ({ name, members, groupImage }) => {
+    createGroup: async ({ name, members, groupImage, description }) => {
         try {
-            const res = await axiosInstance.post("/group/create", { name, members, groupImage });
+            const res = await axiosInstance.post("/group/create", { name, members, groupImage, description });
             set((state) => ({ groups: [...state.groups, res.data] }));
             console.log("Group created:", res.data);
             return res.data;
@@ -171,6 +173,72 @@ export const useChatStore = create((set, get) => ({
         }
     },
 
+    handleGroupUpdated: (group) => {
+        set((state) => ({
+            groups: state.groups.map((g) => (g._id === group._id ? { ...g, ...group } : g)),
+            selectedGroup:
+                state.selectedGroup?._id === group._id
+                    ? { ...state.selectedGroup, ...group }
+                    : state.selectedGroup,
+        }));
+    },
+
+    handleAddedToGroup: (group) => {
+        set((state) => {
+            // ignore if the group is already in the list
+            if (state.groups.some((g) => g._id === group._id)) return {};
+            return { groups: [{ ...group, unreadCount: 0 }, ...state.groups] };
+        });
+        toast.success(`You were added to "${group.name}"`);
+    },
+
+    handleRemovedFromGroup: ({ groupId }) => {
+        const removedGroup = get().groups.find((g) => g._id === groupId);
+        const isOpen = get().selectedGroup?._id === groupId;
+
+        set((state) => ({
+            groups: state.groups.filter((g) => g._id !== groupId),
+            // close the chat and the info panel if the user is looking at that group
+            selectedGroup: isOpen ? null : state.selectedGroup,
+            isInfoOpen: isOpen ? false : state.isInfoOpen,
+        }));
+
+        toast(`You were removed from "${removedGroup?.name || "a group"}"`);
+    },
+
+    addGroupMember: async (groupId, userId) => {
+        try {
+            const res = await axiosInstance.put(`/group/${groupId}/add`, { userId });
+            get().handleGroupUpdated(res.data);
+            toast.success("Member added");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to add member");
+        }
+    },
+
+    removeGroupMember: async (groupId, userId) => {
+        try {
+            const res = await axiosInstance.put(`/group/${groupId}/remove`, { userId });
+            get().handleGroupUpdated(res.data);
+            toast.success("Member removed");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to remove member");
+        }
+    },
+
+    leaveGroup: async (groupId) => {
+        try {
+            await axiosInstance.put(`/group/${groupId}/leave`);
+            set((state) => ({
+                groups: state.groups.filter((g) => g._id !== groupId),
+                selectedGroup: state.selectedGroup?._id === groupId ? null : state.selectedGroup,
+                isInfoOpen: false,
+            }));
+            toast.success("You left the group");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to leave group");
+        }
+    },
 
     updateMessage: async (messageData) => {
         const { messages, lastMessages } = get();
@@ -331,7 +399,7 @@ export const useChatStore = create((set, get) => ({
 
         const socket = useAuthStore.getState().socket;
 
-        
+
     },
 
     unsubscribeFromGroupMessages: () => {

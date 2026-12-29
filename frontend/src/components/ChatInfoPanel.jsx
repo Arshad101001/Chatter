@@ -1,8 +1,9 @@
 import { useMemo, useState, useEffect, useRef } from "react";
-import { XIcon, MailIcon, InfoIcon, CalendarIcon, ImageIcon, UsersIcon, CameraIcon, Loader2Icon } from "lucide-react";
+import { XIcon, MailIcon, InfoIcon, CalendarIcon, ImageIcon, UsersIcon, CameraIcon, Loader2Icon, UserPlusIcon, UserMinusIcon, LogOutIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
+import AddMemberPopup from "./AddMemberPopup";
 
 
 const groupName = (g) => g.name;
@@ -29,15 +30,19 @@ function InfoRow({ icon: Icon, label, value }) {
 }
 
 function ChatInfoPanel() {
-  const { selectedUser, selectedGroup, messages, users, isInfoOpen, setIsInfoOpen, updateGroupImage } = useChatStore();
+  const { selectedUser, selectedGroup, messages, users, chats, isInfoOpen, setIsInfoOpen, updateGroupImage, addGroupMember, removeGroupMember, leaveGroup } = useChatStore();
   const { authUser, onlineUsers } = useAuthStore();
   const [showAllMedia, setShowAllMedia] = useState(false);
+  const [showAddMember, setShowAddMember] = useState(false);
 
   const isGroup = !!selectedGroup;
   const chat = selectedGroup || selectedUser;
 
-  // collapse the media grid when switching to another chat
-  useEffect(() => setShowAllMedia(false), [chat?._id]);
+  // collapse the media grid and add member popup when switching to another chat
+  useEffect(() => {
+    setShowAllMedia(false);
+    setShowAddMember(false);
+  }, [chat?._id]);
 
   // newest images first
   const media = useMemo(
@@ -76,9 +81,19 @@ function ChatInfoPanel() {
   };
 
   const canEditImage = isGroup && members.some((m) => m._id === authUser._id);
-
   // const canEditImage = isGroup && isGroupAdmin(selectedGroup, authUser._id); // Only admins can edit group image
 
+  const amAdmin = isGroup && isGroupAdmin(selectedGroup, authUser._id);
+
+  const handleRemove = (member) => {
+    if (window.confirm(`Remove ${member.fullName} from the group?`)) {
+      removeGroupMember(selectedGroup._id, member._id);
+    }
+  };
+
+  const handleLeave = () => {
+    if (window.confirm("Leave this group?")) leaveGroup(selectedGroup._id);
+  };
   if (!isInfoOpen || !chat) return null;
 
   const name = isGroup ? groupName(chat) : chat.fullName;
@@ -213,11 +228,24 @@ function ChatInfoPanel() {
 
         {/* Members (groups only) */}
         {isGroup && (
-          <div className="mt-2 mb-4 bg-[#0F1728] py-4">
+          <div className="mt-2 bg-[#0F1728] py-4">
             <div className="flex items-center gap-2 px-5 pb-2 text-sm text-gray-300">
               <UsersIcon size={16} className="text-blue-400" />
               {members.length} members
             </div>
+
+            {amAdmin && (
+              <button
+                onClick={() => setShowAddMember(true)}
+                className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-white/5"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white">
+                  <UserPlusIcon size={18} />
+                </span>
+                <span className="text-sm text-white">Add member</span>
+              </button>
+            )}
+
             {members.map((member) => (
               <div key={member._id} className="flex items-center gap-3 px-5 py-2.5 hover:bg-white/5">
                 <img
@@ -232,16 +260,48 @@ function ChatInfoPanel() {
                   </p>
                   <p className="truncate text-xs text-gray-500">{member.email}</p>
                 </div>
+
                 {isGroupAdmin(selectedGroup, member._id) && (
                   <span className="shrink-0 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[11px] font-medium text-green-400">
                     Admin
                   </span>
                 )}
+
+                {amAdmin && member._id !== authUser._id && (
+                  <button
+                    onClick={() => handleRemove(member)}
+                    title="Remove from group"
+                    className="shrink-0 rounded-full p-2 text-gray-500 transition hover:bg-red-500/10 hover:text-red-400"
+                  >
+                    <UserMinusIcon size={16} />
+                  </button>
+                )}
               </div>
             ))}
           </div>
         )}
+
+        {isGroup && (
+          <div className="mt-2 mb-4 bg-[#0F1728]">
+            <button
+              onClick={handleLeave}
+              className="flex w-full items-center gap-3 px-5 py-4 text-left text-red-400 transition hover:bg-red-500/10"
+            >
+              <LogOutIcon size={18} />
+              <span className="text-sm font-medium">Leave group</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {showAddMember && (
+        <AddMemberPopup
+          candidates={chats}
+          memberIds={members.map((m) => m._id)}
+          onAdd={(userId) => addGroupMember(selectedGroup._id, userId)}
+          onClose={() => setShowAddMember(false)}
+        />
+      )}
     </aside>
   );
 }
