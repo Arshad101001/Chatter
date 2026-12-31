@@ -201,7 +201,6 @@ export const renameGroup = async (req, res) => {
 
 export const updateGroupImage = async (req, res) => {
     try {
-        console.log("updateGroupImage called", req.params.groupId);
         const { groupId } = req.params;
         const { image } = req.body;
         const requesterId = req.user._id;

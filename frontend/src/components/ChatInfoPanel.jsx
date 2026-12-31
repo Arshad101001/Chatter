@@ -103,8 +103,7 @@ function ChatInfoPanel() {
 
   return (
     <aside
-      className="fixed inset-0 z-9998 flex flex-col bg-[#0C1120]
-                 lg:static lg:inset-auto lg:z-auto lg:w-96 lg:shrink-0 lg:border-l lg:border-white/5"
+      className="fixed inset-0 z-9998 flex flex-col bg-[#0C1120] lg:static lg:inset-auto lg:z-auto lg:w-96 lg:shrink-0 lg:border-l lg:border-white/5"
     >
       {/* Header */}
       <div className="flex items-center gap-4 px-4 py-4 border-b border-white/5 bg-[#0F1728]">
